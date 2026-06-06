@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CodeTrack — LeetCode Analytics</title>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Syne:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+<!-- ==================== AUTH SCREEN ==================== -->
+<div id="authScreen" class="auth-screen">
+  <div class="auth-box">
+    <div class="auth-logo">
+      <div class="auth-logo-icon">⚡</div>
+      <div class="auth-logo-text">Code<span>Track</span></div>
+    </div>
+
+    <!-- Login Form -->
+    <div id="loginForm">
+      <h1 class="auth-title">Welcome back</h1>
+      <p class="auth-sub">Sign in to your coding analytics dashboard</p>
+      <div id="loginError" class="error-msg">Invalid email or password. Try demo@codetrack.io / password</div>
+      <div class="form-group">
+        <label class="form-label">Email</label>
+        <input class="form-input" id="loginEmail" type="email" placeholder="demo@codetrack.io" value="demo@codetrack.io">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Password</label>
+        <input class="form-input" id="loginPassword" type="password" placeholder="••••••••" value="password">
+      </div>
+      <button class="btn-primary" onclick="doLogin()">Sign in</button>
+      <div style="margin-top:16px; background:rgba(124,109,245,0.08); border:1px solid rgba(124,109,245,0.2); border-radius:8px; padding:10px 14px; font-size:12px; color:var(--text2); line-height:1.5;">
+        ⚡ <strong style="color:var(--accent2);">Demo account:</strong> demo@codetrack.io / password<br>
+        📌 <strong style="color:var(--accent2);">Note:</strong> Data is stored in memory only — it resets on page refresh. A real backend (Node.js + database) would make it persistent.
+      </div>
+      <div class="auth-switch">Don't have an account? <a onclick="showSignup()">Create one</a></div>
+    </div>
+
+    <!-- Signup Form -->
+    <div id="signupForm" style="display:none">
+      <h1 class="auth-title">Create account</h1>
+      <p class="auth-sub">Start tracking your coding journey</p>
+      <div class="form-group">
+        <label class="form-label">Full name</label>
+        <input class="form-input" id="signupName" type="text" placeholder="Alex Johnson">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Email</label>
+        <input class="form-input" id="signupEmail" type="email" placeholder="you@example.com">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Password</label>
+        <input class="form-input" id="signupPass" type="password" placeholder="At least 6 characters">
+      </div>
+      <button class="btn-primary" onclick="doSignup()">Create account</button>
+      <div class="auth-switch">Already have an account? <a onclick="showLogin()">Sign in</a></div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== MAIN APP ==================== -->
+<div id="appScreen" class="app" style="display:none">
+
+  <!-- Sidebar -->
+  <nav class="sidebar">
+    <div class="sidebar-logo">
+      <div class="sidebar-logo-icon">⚡</div>
+      <div class="sidebar-logo-text">Code<span>Track</span></div>
+    </div>
+    <div class="nav-section">
+      <div class="nav-label">Main</div>
+      <div class="nav-item active" onclick="nav('dashboard')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+        Dashboard
+      </div>
+      <div class="nav-item" onclick="nav('problems')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 3H5a2 2 0 0 0-2 2v4m6-6h10a2 2 0 0 1 2 2v4M9 3v18m0 0h10a2 2 0 0 0 2-2v-4M9 21H5a2 2 0 0 1-2-2v-4m0 0h18"/></svg>
+        Problem Tracker
+      </div>
+      <div class="nav-item" onclick="nav('analytics')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+        Analytics
+      </div>
+      <div class="nav-item" onclick="nav('profile')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        Profile
+      </div>
+    </div>
+    <div class="sidebar-bottom">
+      <div class="user-card" onclick="nav('profile')">
+        <div class="user-avatar" id="sidebarAvatar">AJ</div>
+        <div class="user-info">
+          <div class="user-name" id="sidebarName">Alex Johnson</div>
+          <div class="user-handle" id="sidebarHandle">@alexj</div>
+        </div>
+      </div>
+      <div class="nav-item" onclick="doLogout()" style="margin-top:8px; color:var(--text3);">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+        Sign out
+      </div>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <div class="main">
+    <div class="topbar">
+      <div class="topbar-title" id="pageTitle">Dashboard</div>
+      <div class="topbar-actions">
+        <div id="addProblemBtn" style="display:none">
+          <button class="btn-add" onclick="openAddModal()">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            Add Problem
+          </button>
+        </div>
+        <div class="rank-badge">🏆 Top 15%</div>
+      </div>
+    </div>
+
+    <!-- DASHBOARD PAGE -->
+    <div id="page-dashboard" class="page active">
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-label">Total Solved</div>
+          <div class="stat-value" id="totalSolved">0</div>
+          <div class="stat-sub">out of <span id="totalProblems">0</span> tracked</div>
+          <div class="stat-badge badge-green" id="solvedPct">0%</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Current Streak</div>
+          <div class="stat-value" id="streakVal">0</div>
+          <div class="stat-sub">days in a row</div>
+          <div class="stat-badge badge-yellow" id="streakBadge">Start solving!</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">This Week</div>
+          <div class="stat-value" id="weekSolved">0</div>
+          <div class="stat-sub">problems solved</div>
+          <div class="stat-badge badge-blue" id="weekBadge">Keep it up!</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Acceptance Rate</div>
+          <div class="stat-value" id="acceptRate">0%</div>
+          <div class="stat-sub">first attempt</div>
+          <div class="stat-badge badge-purple">Above average</div>
+        </div>
+      </div>
+
+      <div class="grid-3">
+        <div class="panel">
+          <div class="panel-header">
+            <div>
+              <div class="panel-title">Activity Heatmap</div>
+              <div class="panel-sub">Last 6 months of activity</div>
+            </div>
+          </div>
+          <div id="heatmapContainer"></div>
+          <div style="display:flex; gap:6px; align-items:center; margin-top:12px; font-size:11px; color:var(--text3);">
+            Less
+            <div class="heatmap-cell cell-0" style="width:10px;height:10px;"></div>
+            <div class="heatmap-cell cell-1" style="width:10px;height:10px;"></div>
+            <div class="heatmap-cell cell-2" style="width:10px;height:10px;"></div>
+            <div class="heatmap-cell cell-3" style="width:10px;height:10px;"></div>
+            <div class="heatmap-cell cell-4" style="width:10px;height:10px;"></div>
+            More
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title">Difficulty</div>
+          </div>
+          <div id="difficultyBreakdown"></div>
+          <div style="margin-top:20px; position:relative; height:180px;">
+            <canvas id="diffChart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title">Solving Trend</div>
+            <div class="panel-sub">Problems solved per month</div>
+          </div>
+          <div style="position:relative; height:200px;">
+            <canvas id="trendChart"></canvas>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title">Recent Activity</div>
+          </div>
+          <div class="activity-list" id="recentActivity"></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title">Topic Coverage</div>
+          <div class="panel-sub">Your most practiced areas</div>
+        </div>
+        <div class="topics-cloud" id="topicsCloud"></div>
+      </div>
+    </div>
+
+    <!-- PROBLEMS PAGE -->
+    <div id="page-problems" class="page">
+      <div class="filters">
+        <input class="search-box" id="searchInput" type="text" placeholder="Search problems..." oninput="filterProblems()">
+        <select class="filter-select" id="diffFilter" onchange="filterProblems()">
+          <option value="">All Difficulties</option>
+          <option value="Easy">Easy</option>
+          <option value="Medium">Medium</option>
+          <option value="Hard">Hard</option>
+        </select>
+        <select class="filter-select" id="statusFilter" onchange="filterProblems()">
+          <option value="">All Status</option>
+          <option value="Solved">Solved</option>
+          <option value="Attempted">Attempted</option>
+          <option value="Todo">Todo</option>
+        </select>
+        <select class="filter-select" id="topicFilter" onchange="filterProblems()">
+          <option value="">All Topics</option>
+        </select>
+      </div>
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr>
+              <th onclick="sortTable('id')">#</th>
+              <th onclick="sortTable('title')">Title</th>
+              <th onclick="sortTable('difficulty')">Difficulty</th>
+              <th onclick="sortTable('status')">Status</th>
+              <th>Tags</th>
+              <th onclick="sortTable('time')">Time (ms)</th>
+              <th onclick="sortTable('solvedAt')">Solved On</th>
+            </tr>
+          </thead>
+          <tbody id="problemsTable"></tbody>
+        </table>
+      </div>
+      <div id="emptyProblems" class="empty-state" style="display:none">
+        <div class="empty-icon">🔍</div>
+        <div class="empty-title">No problems found</div>
+        <div class="empty-sub">Try adjusting your filters</div>
+      </div>
+    </div>
+
+    <!-- ANALYTICS PAGE -->
+    <div id="page-analytics" class="page">
+      <div class="analytics-grid">
+        <div class="panel">
+          <div class="panel-header"><div class="panel-title">Submissions Over Time</div></div>
+          <div style="position:relative; height:220px;">
+            <canvas id="submissionsChart"></canvas>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-header"><div class="panel-title">Language Usage</div></div>
+          <div style="position:relative; height:220px;">
+            <canvas id="langChart"></canvas>
+          </div>
+        </div>
+      </div>
+      <div class="analytics-grid">
+        <div class="panel">
+          <div class="panel-header">
+            <div class="panel-title">Performance Metrics</div>
+          </div>
+          <div id="perfMetrics"></div>
+        </div>
+        <div class="panel">
+          <div class="panel-header"><div class="panel-title">Current Streak</div></div>
+          <div class="streak-display">
+            <div class="streak-num" id="streakBig">0</div>
+            <div class="streak-label">day streak 🔥</div>
+          </div>
+          <div style="display:flex; justify-content:space-around; padding:16px 0; border-top: 1px solid var(--border); margin-top:8px;">
+            <div style="text-align:center">
+              <div style="font-size:20px; font-weight:700; font-family:var(--font-mono);" id="longestStreakVal">0</div>
+              <div style="font-size:11px; color:var(--text2);">Longest streak</div>
+            </div>
+            <div style="text-align:center">
+              <div style="font-size:20px; font-weight:700; font-family:var(--font-mono);" id="totalDays">0</div>
+              <div style="font-size:11px; color:var(--text2);">Active days</div>
+            </div>
+            <div style="text-align:center">
+              <div style="font-size:20px; font-weight:700; font-family:var(--font-mono);" id="avgPerDay">0</div>
+              <div style="font-size:11px; color:var(--text2);">Avg/day</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="panel-header"><div class="panel-title">Topic Proficiency</div></div>
+        <div id="topicProficiency"></div>
+      </div>
+    </div>
+
+    <!-- PROFILE PAGE -->
+    <div id="page-profile" class="page">
+      <div class="profile-hero">
+        <div class="profile-avatar" id="profileAvatar">AJ</div>
+        <div>
+          <div class="profile-name" id="profileName">Alex Johnson</div>
+          <div class="profile-handle" id="profileHandle">@alexj · Member since Jan 2024</div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:16px;">
+            <span class="rank-badge">🏆 Top 15%</span>
+            <span class="stat-badge badge-purple">Guardian</span>
+            <span class="stat-badge badge-green">100-Day Club</span>
+          </div>
+          <div class="profile-stats">
+            <div class="pstat">
+              <div class="pstat-val" id="pSolved">0</div>
+              <div class="pstat-label">Solved</div>
+            </div>
+            <div class="pstat">
+              <div class="pstat-val" id="pBestStreak">0</div>
+              <div class="pstat-label">Best Streak</div>
+            </div>
+            <div class="pstat">
+              <div class="pstat-val" id="pAccept">0%</div>
+              <div class="pstat-label">Acceptance</div>
+            </div>
+            <div class="pstat">
+              <div class="pstat-val">Top 15%</div>
+              <div class="pstat-label">Global Rank</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="panel">
+          <div class="panel-header"><div class="panel-title">Completion Progress</div></div>
+          <div style="display:flex; gap:24px; justify-content:center; padding:16px 0;">
+            <div style="text-align:center;">
+              <svg width="100" height="100" viewBox="0 0 100 100">
+                <circle class="circle-bg" cx="50" cy="50" r="40"/>
+                <circle class="circle-fill" id="easyCircle" cx="50" cy="50" r="40" stroke="#22c55e" stroke-dasharray="251.2" stroke-dashoffset="251.2"/>
+              </svg>
+              <div style="font-size:13px; color:var(--easy); font-weight:600; margin-top:4px;">Easy</div>
+              <div style="font-size:12px; color:var(--text2);" id="easyCircleLabel">0/0</div>
+            </div>
+            <div style="text-align:center;">
+              <svg width="100" height="100" viewBox="0 0 100 100" class="progress-ring">
+                <circle class="circle-bg" cx="50" cy="50" r="40"/>
+                <circle class="circle-fill" id="medCircle" cx="50" cy="50" r="40" stroke="#f59e0b" stroke-dasharray="251.2" stroke-dashoffset="251.2"/>
+              </svg>
+              <div style="font-size:13px; color:var(--medium); font-weight:600; margin-top:4px;">Medium</div>
+              <div style="font-size:12px; color:var(--text2);" id="medCircleLabel">0/0</div>
+            </div>
+            <div style="text-align:center;">
+              <svg width="100" height="100" viewBox="0 0 100 100" class="progress-ring">
+                <circle class="circle-bg" cx="50" cy="50" r="40"/>
+                <circle class="circle-fill" id="hardCircle" cx="50" cy="50" r="40" stroke="#ef4444" stroke-dasharray="251.2" stroke-dashoffset="251.2"/>
+              </svg>
+              <div style="font-size:13px; color:var(--hard); font-weight:600; margin-top:4px;">Hard</div>
+              <div style="font-size:12px; color:var(--text2);" id="hardCircleLabel">0/0</div>
+            </div>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-header"><div class="panel-title">Preferred Languages</div></div>
+          <div id="langList" style="display:flex; flex-direction:column; gap:12px; padding:8px 0;"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ADD / EDIT PROBLEM MODAL -->
+<div class="modal-overlay" id="addModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="modalTitle">Add Problem</div>
+      <button class="modal-close" onclick="closeModal()">×</button>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Problem Number</label>
+        <input class="form-input" id="pNum" type="number" placeholder="e.g. 1" min="1">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Difficulty</label>
+        <select class="form-select" id="pDiff">
+          <option>Easy</option>
+          <option selected>Medium</option>
+          <option>Hard</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Title</label>
+      <input class="form-input" id="pTitle" type="text" placeholder="e.g. Two Sum">
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Status</label>
+        <select class="form-select" id="pStatus">
+          <option>Solved</option>
+          <option>Attempted</option>
+          <option>Todo</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Language</label>
+        <select class="form-select" id="pLang">
+          <option>Python</option>
+          <option>JavaScript</option>
+          <option>Java</option>
+          <option>C++</option>
+          <option>C#</option>
+          <option>Go</option>
+          <option>Rust</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Runtime (ms)</label>
+        <input class="form-input" id="pTime" type="number" placeholder="e.g. 52">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Memory (MB)</label>
+        <input class="form-input" id="pMemory" type="number" placeholder="e.g. 18.4">
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Tags (press Enter to add)</label>
+      <div class="tags-input" id="tagsInput" onclick="document.getElementById('tagTextInput').focus()">
+        <input class="tags-text-input" id="tagTextInput" placeholder="e.g. Array, Hash Map" onkeydown="handleTagInput(event)">
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Notes / Approach</label>
+      <textarea class="form-textarea" id="pNotes" placeholder="Describe your approach, key insights, time/space complexity..."></textarea>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-secondary" onclick="closeModal()">Cancel</button>
+      <button class="btn-save" onclick="saveProblem()" id="saveBtn">Add Problem</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST NOTIFICATION -->
+<div class="toast" id="toast"></div>
+
+<!-- JavaScript files loaded in dependency order -->
+<script src="js/data.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/stats.js"></script>
+<script src="js/dashboard.js"></script>
+<script src="js/problems.js"></script>
+<script src="js/analytics.js"></script>
+<script src="js/profile.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
